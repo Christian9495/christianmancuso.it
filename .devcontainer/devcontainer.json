@@ -1,0 +1,13 @@
+{
+  "name": "sito-personale",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "forwardPorts": [4321],
+  "portsAttributes": { "4321": { "label": "Astro", "onAutoForward": "openBrowser" } },
+  "postCreateCommand": "npm ci",
+  "customizations": {
+    "vscode": {
+      "extensions": ["astro-build.astro-vscode", "editorconfig.editorconfig", "vitest.explorer"]
+    }
+  },
+  "containerEnv": { "ASTRO_TELEMETRY_DISABLED": "1" }
+}

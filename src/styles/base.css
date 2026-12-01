@@ -1,0 +1,160 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--colore-sfondo);
+  color: var(--colore-testo);
+  font-family: var(--font-testo);
+  font-size: var(--testo-m);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: 0 0 var(--spazio-3);
+}
+
+h1 {
+  font-size: var(--titolo-1);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: var(--titolo-2);
+  margin-top: var(--spazio-5);
+}
+
+h3 {
+  font-size: var(--titolo-3);
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 var(--spazio-3);
+}
+
+a {
+  color: var(--colore-accento);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--colore-focus);
+  outline-offset: 2px;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+pre {
+  overflow-x: auto;
+  padding: var(--spazio-3);
+  border-radius: var(--raggio);
+  background: var(--colore-superficie);
+  border: 1px solid var(--colore-bordo);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--spazio-2) var(--spazio-3) var(--spazio-2) 0;
+  border-bottom: 1px solid var(--colore-bordo);
+}
+
+.contenitore {
+  width: min(100% - 2 * var(--spazio-3), var(--larghezza-pagina));
+  margin-inline: auto;
+}
+
+.prosa {
+  max-width: var(--larghezza-testo);
+}
+
+.tenue {
+  color: var(--colore-testo-tenue);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabella-scorrevole {
+  overflow-x: auto;
+}
+
+.pulsante {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spazio-2);
+  min-height: 44px;
+  padding: var(--spazio-2) var(--spazio-4);
+  border: 2px solid var(--colore-accento);
+  border-radius: 999px;
+  background: var(--colore-accento);
+  color: var(--colore-accento-testo);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pulsante--secondario {
+  background: transparent;
+  color: var(--colore-accento);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

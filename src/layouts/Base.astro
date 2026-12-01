@@ -1,0 +1,113 @@
+---
+import '../styles/base.css';
+import Intestazione from '../components/Intestazione.astro';
+import PieDiPagina from '../components/PieDiPagina.astro';
+import { SITO, LINGUE, LINGUA_PREDEFINITA, type Lingua } from '../config/sito';
+import { PRODUZIONE } from '../lib/ambiente';
+import { assoluto, grafo, nodoPersona, nodoSito } from '../lib/jsonld';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lingua: Lingua;
+  /** Titolo della pagina senza il marchio; assente = home. */
+  titolo?: string;
+  descrizione?: string;
+  percorso: string;
+  alternati: Partial<Record<Lingua, string>>;
+  tipoOg?: 'website' | 'article';
+  immagine?: { src: string; alt: string };
+  nodi?: (Record<string, unknown> | null)[];
+  noindex?: boolean;
+}
+
+const {
+  lingua,
+  titolo,
+  descrizione = SITO.descrizione[lingua],
+  percorso,
+  alternati,
+  tipoOg = 'website',
+  immagine = { src: SITO.ogImmagine, alt: SITO.marchio },
+  nodi = [],
+  noindex = false,
+} = Astro.props;
+
+const titoloCompleto = titolo ? `${titolo} · ${SITO.marchio}` : `${SITO.marchio} · ${SITO.ruolo[lingua]}`;
+const canonico = assoluto(percorso);
+const nascondi = noindex || !PRODUZIONE;
+const jsonld = grafo([nodoSito(lingua), nodoPersona(lingua), ...nodi]);
+const altreLingue = LINGUE.filter((l) => alternati[l] !== undefined);
+---
+
+<!doctype html>
+<html lang={lingua}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titoloCompleto}</title>
+    <meta name="description" content={descrizione} />
+    <link rel="canonical" href={canonico} />
+    {nascondi && <meta name="robots" content="noindex, nofollow" />}
+    {
+      altreLingue.map((l) => (
+        <link rel="alternate" hreflang={l} href={assoluto(alternati[l] as string)} />
+      ))
+    }
+    {
+      alternati[LINGUA_PREDEFINITA] && (
+        <link rel="alternate" hreflang="x-default" href={assoluto(alternati[LINGUA_PREDEFINITA] as string)} />
+      )
+    }
+    <link rel="alternate" type="application/rss+xml" title={`${SITO.marchio} · RSS`} href={lingua === 'it' ? '/rss.xml' : '/en/rss.xml'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content={tipoOg} />
+    <meta property="og:title" content={titolo ?? SITO.marchio} />
+    <meta property="og:description" content={descrizione} />
+    <meta property="og:url" content={canonico} />
+    <meta property="og:locale" content={SITO.locale[lingua]} />
+    <meta property="og:site_name" content={SITO.marchio} />
+    <meta property="og:image" content={assoluto(immagine.src)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={immagine.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline src="/js/tema.js"></script>
+    <script is:inline defer src="/js/sito.js"></script>
+    <script type="application/ld+json" set:html={jsonld} />
+  </head>
+  <body>
+    <a class="salta" href="#contenuto">{t(lingua, 'nav.salta')}</a>
+    <Intestazione lingua={lingua} percorso={percorso} alternati={alternati} />
+    <main id="contenuto" class="contenitore" tabindex="-1">
+      <slot />
+    </main>
+    <PieDiPagina lingua={lingua} />
+  </body>
+</html>
+
+<style>
+  .salta {
+    position: absolute;
+    left: var(--spazio-3);
+    top: -10rem;
+    z-index: 10;
+    padding: var(--spazio-2) var(--spazio-3);
+    background: var(--colore-accento);
+    color: var(--colore-accento-testo);
+    border-radius: var(--raggio);
+  }
+
+  .salta:focus {
+    top: var(--spazio-3);
+  }
+
+  main {
+    padding-block: var(--spazio-5) var(--spazio-6);
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

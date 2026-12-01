@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import SchedaArticolo from '../components/SchedaArticolo.astro';
+import { t } from '../i18n/ui';
+import { articoliRecenti } from '../lib/contenuti';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista;
+const { lingua, percorso, alternati } = Astro.props;
+const articoli = await articoliRecenti(lingua);
+---
+
+<Base lingua={lingua} titolo={t(lingua, 'diario.titolo')} descrizione={t(lingua, 'diario.intro')} percorso={percorso} alternati={alternati}>
+  <h1>{t(lingua, 'diario.titolo')}</h1>
+  <p class="prosa tenue">{t(lingua, 'diario.intro')}</p>
+  {
+    articoli.length === 0 ? (
+      <p>{t(lingua, 'diario.vuoto')}</p>
+    ) : (
+      <div class="prosa">{articoli.map((voce) => <SchedaArticolo lingua={lingua} voce={voce} />)}</div>
+    )
+  }
+</Base>

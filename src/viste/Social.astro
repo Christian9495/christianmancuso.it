@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import GrigliaInstagram from '../components/GrigliaInstagram.astro';
+import { SITO } from '../config/sito';
+import { t } from '../i18n/ui';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista;
+const { lingua, percorso, alternati } = Astro.props;
+---
+
+<Base lingua={lingua} titolo={t(lingua, 'social.titolo')} descrizione={t(lingua, 'social.intro')} percorso={percorso} alternati={alternati}>
+  <h1>{t(lingua, 'social.titolo')}</h1>
+  <p class="prosa tenue">{t(lingua, 'social.intro')}</p>
+  <GrigliaInstagram lingua={lingua} />
+  {
+    SITO.profili.instagram !== '' && (
+      <p>
+        <a class="pulsante pulsante--secondario" href={SITO.profili.instagram} rel="me">
+          {t(lingua, 'social.profilo')}
+        </a>
+      </p>
+    )
+  }
+</Base>

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+
+# Configurazione locale degli strumenti (percorsi della singola macchina)
+.claude/launch.json
+.claude/settings.local.json

@@ -1,0 +1,70 @@
+---
+import { getCollection } from 'astro:content';
+import { SITO, type Lingua } from '../config/sito';
+import { formattaData, t } from '../i18n/ui';
+
+interface Props {
+  lingua: Lingua;
+  quanti?: number;
+}
+
+const { lingua, quanti = 12 } = Astro.props;
+const post = (await getCollection('instagram'))
+  .sort((a, b) => b.data.data.getTime() - a.data.data.getTime())
+  .slice(0, quanti);
+
+function breve(testo: string): string {
+  const riga = testo.split('\n')[0] ?? '';
+  return riga.length > 120 ? `${riga.slice(0, 117)}…` : riga;
+}
+---
+
+{
+  post.length === 0 ? (
+    <p class="tenue">
+      {t(lingua, 'social.vuoto')}
+      {SITO.profili.instagram !== '' && (
+        <>
+          {' '}
+          <a href={SITO.profili.instagram}>{t(lingua, 'social.profilo')}</a>
+        </>
+      )}
+    </p>
+  ) : (
+    <ul class="griglia">
+      {post.map(({ data: p }) => (
+        <li>
+          <a href={p.permalink} class="post">
+            <img src={p.immagine} width={p.larghezza} height={p.altezza} alt={breve(p.didascalia) || 'Instagram'} loading="lazy" decoding="async" />
+            <span class="visually-hidden">
+              {t(lingua, 'social.apri')}, {formattaData(lingua, p.data)}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .griglia {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--spazio-3);
+    list-style: none;
+    padding: 0;
+  }
+
+  .post {
+    display: block;
+    border-radius: var(--raggio);
+    overflow: hidden;
+    border: 1px solid var(--colore-bordo);
+  }
+
+  .post img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+</style>

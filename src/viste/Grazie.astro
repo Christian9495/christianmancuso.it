@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../config/rotte';
+import { t } from '../i18n/ui';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista;
+const { lingua, percorso, alternati } = Astro.props;
+---
+
+<Base lingua={lingua} titolo={t(lingua, 'grazie.titolo')} percorso={percorso} alternati={alternati} noindex>
+  <div class="prosa">
+    <h1>{t(lingua, 'grazie.titolo')}</h1>
+    <p role="status">{t(lingua, 'grazie.testo')}</p>
+    <p><a href={url('home', lingua)}>{t(lingua, 'grazie.torna')}</a></p>
+  </div>
+</Base>

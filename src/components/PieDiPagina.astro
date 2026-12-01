@@ -1,0 +1,71 @@
+---
+import { SITO, type Lingua } from '../config/sito';
+import { url } from '../config/rotte';
+import { nomeVista, t } from '../i18n/ui';
+
+interface Props {
+  lingua: Lingua;
+}
+
+const { lingua } = Astro.props;
+const anno = new Date().getFullYear();
+const profili = Object.entries(SITO.profili).filter(([, href]) => href !== '');
+const NOMI: Record<string, string> = { instagram: 'Instagram', github: 'GitHub', linkedin: 'LinkedIn' };
+---
+
+<footer class="piede">
+  <div class="contenitore griglia">
+    <div>
+      <p>
+        <strong>{SITO.marchio}</strong>{SITO.marchio !== SITO.autore && ` · ${SITO.autore}`}<br />
+        <span class="tenue">{SITO.ruolo[lingua]}</span>
+      </p>
+      {SITO.partitaIva !== '' && <p class="tenue">P.IVA {SITO.partitaIva}</p>}
+      <p class="tenue">{t(lingua, 'footer.fatto')}</p>
+    </div>
+    <ul class="collegamenti">
+      <li><a href={`mailto:${SITO.email}`}>{SITO.email}</a></li>
+      {
+        profili.map(([nome, href]) => (
+          <li>
+            <a href={href} rel="me">{NOMI[nome] ?? nome}</a>
+          </li>
+        ))
+      }
+      <li><a href={lingua === 'it' ? '/rss.xml' : '/en/rss.xml'}>{t(lingua, 'footer.rss')}</a></li>
+      <li><a href={url('privacy', lingua)}>{nomeVista(lingua, 'privacy')}</a></li>
+    </ul>
+  </div>
+  <p class="contenitore tenue copyright">© {anno} {SITO.autore}</p>
+</footer>
+
+<style>
+  .piede {
+    border-top: 1px solid var(--colore-bordo);
+    background: var(--colore-superficie);
+    padding-block: var(--spazio-5) var(--spazio-4);
+    font-size: var(--testo-s);
+  }
+
+  .griglia {
+    display: grid;
+    gap: var(--spazio-4);
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  .collegamenti {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--spazio-2);
+  }
+
+  .collegamenti a {
+    display: inline-block;
+    padding-block: var(--spazio-1);
+  }
+
+  .copyright {
+    margin-top: var(--spazio-4);
+  }
+</style>

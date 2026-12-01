@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../config/rotte';
+import { t } from '../i18n/ui';
+---
+
+<Base lingua="it" titolo={t('it', '404.titolo')} percorso="/404/" alternati={{}} noindex>
+  <div class="prosa">
+    <h1>{t('it', '404.titolo')}</h1>
+    <p>{t('it', '404.testo')} <a href={url('home', 'it')}>Home</a></p>
+    <p lang="en">{t('en', '404.titolo')}. {t('en', '404.testo')} <a href={url('home', 'en')}>Home</a></p>
+  </div>
+</Base>

@@ -1,0 +1,6 @@
+# Errore n. 6 del framework ATE: niente CRLF nel repository
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp3 binary

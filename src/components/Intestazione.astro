@@ -1,0 +1,143 @@
+---
+import { SITO, LINGUE, type Lingua } from '../config/sito';
+import { url, vociMenu } from '../config/rotte';
+import { nomeVista, t } from '../i18n/ui';
+
+interface Props {
+  lingua: Lingua;
+  percorso: string;
+  alternati: Partial<Record<Lingua, string>>;
+}
+
+const { lingua, percorso, alternati } = Astro.props;
+const voci = vociMenu().map((vista) => ({ vista, href: url(vista, lingua) }));
+const NOMI_LINGUA: Record<Lingua, string> = { it: 'Italiano', en: 'English' };
+---
+
+<header class="intestazione">
+  <div class="contenitore riga">
+    <a class="marchio" href={url('home', lingua)}>{SITO.marchio}</a>
+    <nav aria-label={t(lingua, 'nav.principale')}>
+      <ul class="menu">
+        {
+          voci.map(({ vista, href }) => (
+            <li>
+              <a href={href} aria-current={percorso.startsWith(href) ? 'page' : undefined}>
+                {nomeVista(lingua, vista)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="strumenti">
+      <ul class="lingue" aria-label={t(lingua, 'nav.lingua')}>
+        {
+          LINGUE.map((l) => (
+            <li>
+              {l === lingua ? (
+                <span aria-current="true" lang={l} title={NOMI_LINGUA[l]}>{l.toUpperCase()}</span>
+              ) : (
+                <a href={alternati[l] ?? url('home', l)} hreflang={l} lang={l} title={NOMI_LINGUA[l]}>
+                  {l.toUpperCase()}
+                  <span class="visually-hidden"> {NOMI_LINGUA[l]}</span>
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <button type="button" class="tema" data-cambia-tema hidden aria-label={t(lingua, 'tema.cambia')}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .intestazione {
+    border-bottom: 1px solid var(--colore-bordo);
+    background: var(--colore-superficie);
+  }
+
+  .riga {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spazio-3) var(--spazio-4);
+    padding-block: var(--spazio-3);
+  }
+
+  .marchio {
+    margin-right: auto;
+    padding-block: var(--spazio-2);
+    color: var(--colore-testo);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: var(--testo-l);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .menu,
+  .lingue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spazio-1) var(--spazio-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu a {
+    display: inline-block;
+    padding-block: var(--spazio-2);
+    color: var(--colore-testo);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .menu a[aria-current='page'] {
+    color: var(--colore-accento);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .strumenti {
+    display: flex;
+    align-items: center;
+    gap: var(--spazio-3);
+  }
+
+  .lingue a,
+  .lingue span {
+    display: inline-block;
+    min-width: 2.75rem;
+    padding: var(--spazio-2);
+    text-align: center;
+    font-size: var(--testo-s);
+    font-weight: 600;
+  }
+
+  .lingue span {
+    color: var(--colore-testo-tenue);
+  }
+
+  .tema {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--colore-bordo);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--colore-testo);
+    cursor: pointer;
+  }
+
+  .tema[hidden] {
+    display: none;
+  }
+</style>

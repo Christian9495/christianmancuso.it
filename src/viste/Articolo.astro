@@ -1,0 +1,77 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url } from '../config/rotte';
+import { formattaData, nomeVista, t, type ChiaveUi } from '../i18n/ui';
+import { nodoArticolo, nodoBriciole } from '../lib/jsonld';
+import type { Voce } from '../lib/contenuti';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista & { voce: Voce<'articoli'> };
+const { lingua, percorso, alternati, voce } = Astro.props;
+const { titolo, descrizione, data, aggiornato, categoria, tag, bozza } = voce.data;
+const { Content } = await render(voce);
+
+const nodi = [
+  nodoArticolo({ titolo, descrizione, percorso, data, aggiornato, lingua }),
+  nodoBriciole([
+    { nome: nomeVista(lingua, 'home'), percorso: url('home', lingua) },
+    { nome: nomeVista(lingua, 'diario'), percorso: url('diario', lingua) },
+    { nome: titolo, percorso },
+  ]),
+];
+---
+
+<Base lingua={lingua} titolo={titolo} descrizione={descrizione} percorso={percorso} alternati={alternati} tipoOg="article" nodi={nodi}>
+  <article class="prosa">
+    <nav aria-label="Breadcrumb" class="briciole tenue">
+      <a href={url('diario', lingua)}>{nomeVista(lingua, 'diario')}</a> ›
+      <span class="categoria">{t(lingua, `categoria.${categoria}` as ChiaveUi)}</span>
+    </nav>
+    <h1>{titolo}</h1>
+    <p class="meta tenue">
+      {t(lingua, 'articolo.pubblicato')} <time datetime={data.toISOString()}>{formattaData(lingua, data)}</time>
+      {
+        aggiornato && (
+          <>
+            , {t(lingua, 'articolo.aggiornato')} <time datetime={aggiornato.toISOString()}>{formattaData(lingua, aggiornato)}</time>
+          </>
+        )
+      }
+      {bozza && <strong> · BOZZA</strong>}
+    </p>
+    <Content />
+    {
+      tag.length > 0 && (
+        <ul class="tag" aria-label="Tag">
+          {tag.map((x) => (
+            <li>#{x}</li>
+          ))}
+        </ul>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .briciole,
+  .meta {
+    font-size: var(--testo-s);
+  }
+
+  .categoria {
+    color: var(--colore-caldo);
+    font-weight: 600;
+  }
+
+  .tag {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spazio-2);
+    list-style: none;
+    padding: 0;
+    margin-top: var(--spazio-5);
+    color: var(--colore-testo-tenue);
+    font-size: var(--testo-s);
+  }
+</style>

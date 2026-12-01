@@ -1,0 +1,36 @@
+# Il token long-lived di Instagram scade dopo 60 giorni: lo rinnova il 1° del mese
+# e aggiorna il secret IG_TOKEN. Serve il secret GH_PAT: token fine-grained
+# limitato a questo repository con permesso "Secrets: read and write".
+name: Instagram token
+
+on:
+  schedule:
+    - cron: '41 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rinnova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Rinnova e salva il token
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -z "$IG_TOKEN" ] || [ -z "$GH_TOKEN" ]; then
+            echo "IG_TOKEN o GH_PAT assenti: rinnovo saltato."
+            exit 0
+          fi
+          NUOVO="$(node scripts/instagram.mjs --rinnova)"
+          echo "::add-mask::$NUOVO"
+          gh secret set IG_TOKEN --body "$NUOVO" --repo "$GITHUB_REPOSITORY"

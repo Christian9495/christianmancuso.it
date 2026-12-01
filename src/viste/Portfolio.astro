@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { urlVoce } from '../config/rotte';
+import { t } from '../i18n/ui';
+import { progettiOrdinati } from '../lib/contenuti';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista;
+const { lingua, percorso, alternati } = Astro.props;
+const progetti = await progettiOrdinati(lingua);
+---
+
+<Base lingua={lingua} titolo={t(lingua, 'portfolio.titolo')} descrizione={t(lingua, 'portfolio.intro')} percorso={percorso} alternati={alternati}>
+  <h1>{t(lingua, 'portfolio.titolo')}</h1>
+  <p class="prosa tenue">{t(lingua, 'portfolio.intro')}</p>
+  {
+    progetti.length === 0 ? (
+      <p>{t(lingua, 'portfolio.vuoto')}</p>
+    ) : (
+      <ul class="elenco">
+        {progetti.map((p) => (
+          <li>
+            <h2>
+              <a href={urlVoce('progetti', lingua, p.data.indirizzo)}>{p.data.titolo}</a>
+            </h2>
+            <p>{p.data.descrizione}</p>
+            <p class="tenue">
+              {p.data.anno} · {p.data.tecnologie.join(', ')}
+              {p.data.bozza && <strong> · BOZZA</strong>}
+            </p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>
+
+<style>
+  .elenco {
+    display: grid;
+    gap: var(--spazio-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    list-style: none;
+    padding: 0;
+  }
+
+  .elenco li {
+    padding: var(--spazio-4);
+    border: 1px solid var(--colore-bordo);
+    border-radius: var(--raggio);
+    background: var(--colore-superficie);
+  }
+
+  .elenco h2 {
+    font-size: var(--titolo-3);
+    margin-top: 0;
+  }
+</style>

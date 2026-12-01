@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITO } from '../config/sito';
+import { ARCHIVIAZIONI, FORNITORI, PRIVACY_BOZZA, PRIVACY_DATA, PRIVACY_VERSIONE, TRATTAMENTI } from '../config/privacy';
+import { formattaData, t } from '../i18n/ui';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista;
+const { lingua, percorso, alternati } = Astro.props;
+const attivi = TRATTAMENTI.filter((x) => x.attivo);
+const fornitore = (chiave: string) => FORNITORI.find((f) => f.chiave === chiave);
+---
+
+<Base lingua={lingua} titolo={t(lingua, 'privacy.titolo')} percorso={percorso} alternati={alternati}>
+  <article class="prosa">
+    <h1>{t(lingua, 'privacy.titolo')}</h1>
+    {PRIVACY_BOZZA && <p class="bozza"><strong>{t(lingua, 'privacy.bozza')}</strong></p>}
+    <p class="tenue">
+      {t(lingua, 'privacy.versione')} {PRIVACY_VERSIONE} · {formattaData(lingua, new Date(PRIVACY_DATA))}
+    </p>
+
+    <h2>{t(lingua, 'privacy.titolare')}</h2>
+    <p>{SITO.autore} · <a href={`mailto:${SITO.email}`}>{SITO.email}</a></p>
+
+    <h2>{t(lingua, 'privacy.trattamenti')}</h2>
+    {
+      attivi.map((x) => (
+        <section class="trattamento">
+          <h3>{x.finalita[lingua]}</h3>
+          <dl>
+            <dt>{t(lingua, 'privacy.base')}</dt>
+            <dd>{x.base[lingua]}</dd>
+            <dt>{t(lingua, 'privacy.dati')}</dt>
+            <dd>{x.dati[lingua]}</dd>
+            <dt>{t(lingua, 'privacy.fornitori')}</dt>
+            <dd>
+              {x.fornitori
+                .map((k) => fornitore(k))
+                .filter((f) => f !== undefined)
+                .map((f) => `${f.nome} (${f.sede}${f.trasferimento ? `, ${f.trasferimento[lingua]}` : ''})`)
+                .join('; ')}
+            </dd>
+            <dt>{t(lingua, 'privacy.conservazione')}</dt>
+            <dd>
+              {x.conservazioneGiorni !== null && `${x.conservazioneGiorni} ${t(lingua, 'privacy.giorni')}. `}
+              {x.nota?.[lingua]}
+            </dd>
+          </dl>
+        </section>
+      ))
+    }
+
+    <h2>{t(lingua, 'privacy.cookie')}</h2>
+    <p>{t(lingua, 'privacy.cookieIntro')}</p>
+    <div class="tabella-scorrevole" tabindex="0">
+      <table>
+        <caption class="visually-hidden">{t(lingua, 'privacy.cookie')}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t(lingua, 'privacy.nome')}</th>
+            <th scope="col">{t(lingua, 'privacy.tipo')}</th>
+            <th scope="col">{t(lingua, 'privacy.scopo')}</th>
+            <th scope="col">{t(lingua, 'privacy.durata')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            ARCHIVIAZIONI.map((a) => (
+              <tr>
+                <td><code>{a.nome}</code></td>
+                <td>{a.tipo}</td>
+                <td>{a.scopo[lingua]}</td>
+                <td>{a.durata[lingua]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h2>{t(lingua, 'privacy.diritti')}</h2>
+    <p>{t(lingua, 'privacy.dirittiTesto')}</p>
+  </article>
+</Base>
+
+<style>
+  .bozza {
+    padding: var(--spazio-2) var(--spazio-3);
+    border-left: 4px solid var(--colore-caldo);
+    background: var(--colore-superficie);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(8rem, max-content) 1fr;
+    gap: var(--spazio-2) var(--spazio-4);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

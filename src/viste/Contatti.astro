@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITO } from '../config/sito';
+import { url } from '../config/rotte';
+import { t } from '../i18n/ui';
+import { LIMITI, CAMPO_TRAPPOLA } from '../lib/contatti';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista;
+const { lingua, percorso, alternati } = Astro.props;
+---
+
+<Base lingua={lingua} titolo={t(lingua, 'contatti.titolo')} descrizione={t(lingua, 'contatti.intro')} percorso={percorso} alternati={alternati}>
+  <div class="prosa">
+    <h1>{t(lingua, 'contatti.titolo')}</h1>
+    <p>{t(lingua, 'contatti.intro')}</p>
+
+    <!-- Mostrato senza JS quando la funzione rimanda a #errore -->
+    <div id="errore" class="errore" role="alert">
+      <p>{t(lingua, 'contatti.errore')}</p>
+    </div>
+
+    <form method="post" action="/api/contatti" class="modulo">
+      <input type="hidden" name="lingua" value={lingua} />
+      <div class="campo">
+        <label for="nome">{t(lingua, 'contatti.nome')}</label>
+        <input id="nome" name="nome" type="text" required minlength="2" maxlength={LIMITI.nome} autocomplete="name" />
+      </div>
+      <div class="campo">
+        <label for="email">{t(lingua, 'contatti.email')}</label>
+        <input id="email" name="email" type="email" required maxlength={LIMITI.email} autocomplete="email" />
+      </div>
+      <div class="campo">
+        <label for="messaggio">{t(lingua, 'contatti.messaggio')}</label>
+        <textarea id="messaggio" name="messaggio" rows="7" required minlength="10" maxlength={LIMITI.messaggio} aria-describedby="aiuto-messaggio"></textarea>
+        <p id="aiuto-messaggio" class="aiuto tenue">{t(lingua, 'contatti.aiutoMessaggio')}</p>
+      </div>
+      <div class="trappola" aria-hidden="true">
+        <label for={CAMPO_TRAPPOLA}>{t(lingua, 'contatti.trappola')}</label>
+        <input id={CAMPO_TRAPPOLA} name={CAMPO_TRAPPOLA} type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <p class="aiuto"><a href={url('privacy', lingua)}>{t(lingua, 'contatti.informativa')}</a></p>
+      <button type="submit" class="pulsante">{t(lingua, 'contatti.invia')}</button>
+    </form>
+
+    <p class="tenue">{t(lingua, 'contatti.diretto')} <a href={`mailto:${SITO.email}`}>{SITO.email}</a></p>
+  </div>
+</Base>
+
+<style>
+  .modulo {
+    display: grid;
+    gap: var(--spazio-4);
+    margin-block: var(--spazio-4);
+  }
+
+  .campo {
+    display: grid;
+    gap: var(--spazio-1);
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  input,
+  textarea {
+    font: inherit;
+    color: var(--colore-testo);
+    background: var(--colore-superficie);
+    border: 1px solid var(--colore-testo-tenue);
+    border-radius: calc(var(--raggio) / 2);
+    padding: var(--spazio-2) var(--spazio-3);
+    min-height: 44px;
+  }
+
+  .aiuto {
+    font-size: var(--testo-s);
+    margin: 0;
+  }
+
+  .trappola {
+    position: absolute;
+    left: -10000px;
+  }
+
+  .errore {
+    display: none;
+    padding: var(--spazio-3) var(--spazio-4);
+    border-left: 4px solid var(--colore-errore);
+    background: var(--colore-errore-sfondo);
+    border-radius: calc(var(--raggio) / 2);
+  }
+
+  .errore:target {
+    display: block;
+  }
+
+  .errore p {
+    margin: 0;
+  }
+</style>

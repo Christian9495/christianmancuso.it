@@ -1,0 +1,80 @@
+---
+/**
+ * Front controller statico: tutte le pagine nascono dalla tabella delle rotte
+ * (src/config/rotte.ts) e dalle raccolte di contenuti. Nessuna pagina a mano.
+ */
+import type { GetStaticPaths } from 'astro';
+import { LINGUE, type Lingua } from '../config/sito';
+import { ROTTE, parametro, url, urlVoce, alternativi, type Vista } from '../config/rotte';
+import { voci, linguaEChiave, alternativiVoce, type Voce } from '../lib/contenuti';
+import Home from '../viste/Home.astro';
+import ChiSono from '../viste/ChiSono.astro';
+import Portfolio from '../viste/Portfolio.astro';
+import Progetto from '../viste/Progetto.astro';
+import Diario from '../viste/Diario.astro';
+import Articolo from '../viste/Articolo.astro';
+import Social from '../viste/Social.astro';
+import Contatti from '../viste/Contatti.astro';
+import Grazie from '../viste/Grazie.astro';
+import Privacy from '../viste/Privacy.astro';
+
+type Pagina =
+  | { tipo: 'vista'; vista: Vista; lingua: Lingua; percorso: string; alternati: Partial<Record<Lingua, string>> }
+  | { tipo: 'articolo'; voce: Voce<'articoli'>; lingua: Lingua; percorso: string; alternati: Partial<Record<Lingua, string>> }
+  | { tipo: 'progetto'; voce: Voce<'progetti'>; lingua: Lingua; percorso: string; alternati: Partial<Record<Lingua, string>> };
+
+export const getStaticPaths = (async () => {
+  const pagine: { params: { percorso: string | undefined }; props: Pagina }[] = [];
+
+  for (const vista of Object.keys(ROTTE) as Vista[]) {
+    for (const lingua of LINGUE) {
+      const percorso = url(vista, lingua);
+      pagine.push({
+        params: { percorso: parametro(percorso) },
+        props: { tipo: 'vista', vista, lingua, percorso, alternati: alternativi(vista) },
+      });
+    }
+  }
+
+  const articoli = await voci('articoli');
+  for (const voce of articoli) {
+    const { lingua } = linguaEChiave(voce.id);
+    const percorso = urlVoce('articoli', lingua, voce.data.indirizzo);
+    pagine.push({
+      params: { percorso: parametro(percorso) },
+      props: { tipo: 'articolo', voce, lingua, percorso, alternati: alternativiVoce('articoli', voce, articoli) },
+    });
+  }
+
+  const progetti = await voci('progetti');
+  for (const voce of progetti) {
+    const { lingua } = linguaEChiave(voce.id);
+    const percorso = urlVoce('progetti', lingua, voce.data.indirizzo);
+    pagine.push({
+      params: { percorso: parametro(percorso) },
+      props: { tipo: 'progetto', voce, lingua, percorso, alternati: alternativiVoce('progetti', voce, progetti) },
+    });
+  }
+
+  return pagine;
+}) satisfies GetStaticPaths;
+
+const pagina = Astro.props as Pagina;
+const comuni = { lingua: pagina.lingua, percorso: pagina.percorso, alternati: pagina.alternati };
+---
+
+{pagina.tipo === 'articolo' && <Articolo {...comuni} voce={pagina.voce} />}
+{pagina.tipo === 'progetto' && <Progetto {...comuni} voce={pagina.voce} />}
+{
+  pagina.tipo === 'vista' &&
+    {
+      home: <Home {...comuni} />,
+      chiSono: <ChiSono {...comuni} />,
+      portfolio: <Portfolio {...comuni} />,
+      diario: <Diario {...comuni} />,
+      social: <Social {...comuni} />,
+      contatti: <Contatti {...comuni} />,
+      grazie: <Grazie {...comuni} />,
+      privacy: <Privacy {...comuni} />,
+    }[pagina.vista]
+}

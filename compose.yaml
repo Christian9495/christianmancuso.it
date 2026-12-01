@@ -1,0 +1,18 @@
+# Ambiente locale identico alla CI (Node 22). Uso:
+#   docker compose up            -> http://localhost:4321 (sviluppo)
+#   docker compose run --rm sito npm run verifica   -> check + test + build
+services:
+  sito:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev"
+    ports:
+      - '4321:4321'
+    environment:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+
+volumes:
+  node_modules:

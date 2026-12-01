@@ -1,0 +1,60 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url } from '../config/rotte';
+import { nomeVista, t } from '../i18n/ui';
+import { nodoBriciole } from '../lib/jsonld';
+import type { Voce } from '../lib/contenuti';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista & { voce: Voce<'progetti'> };
+const { lingua, percorso, alternati, voce } = Astro.props;
+const { titolo, descrizione, anno, ruolo, tecnologie, sito, bozza } = voce.data;
+const { Content } = await render(voce);
+
+const nodi = [
+  nodoBriciole([
+    { nome: nomeVista(lingua, 'home'), percorso: url('home', lingua) },
+    { nome: nomeVista(lingua, 'portfolio'), percorso: url('portfolio', lingua) },
+    { nome: titolo, percorso },
+  ]),
+];
+---
+
+<Base lingua={lingua} titolo={titolo} descrizione={descrizione} percorso={percorso} alternati={alternati} nodi={nodi}>
+  <article class="prosa">
+    <nav aria-label="Breadcrumb" class="tenue">
+      <a href={url('portfolio', lingua)}>{nomeVista(lingua, 'portfolio')}</a>
+    </nav>
+    <h1>{titolo}{bozza && <small> · BOZZA</small>}</h1>
+    <p class="tenue">{descrizione}</p>
+    <dl class="scheda">
+      <dt>{t(lingua, 'progetto.ruolo')}</dt>
+      <dd>{ruolo} · {anno}</dd>
+      <dt>{t(lingua, 'progetto.tecnologie')}</dt>
+      <dd>{tecnologie.join(', ')}</dd>
+    </dl>
+    {sito && <p><a href={sito}>{t(lingua, 'progetto.visita')}</a></p>}
+    <Content />
+  </article>
+</Base>
+
+<style>
+  .scheda {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--spazio-2) var(--spazio-4);
+    padding: var(--spazio-3) var(--spazio-4);
+    border: 1px solid var(--colore-bordo);
+    border-radius: var(--raggio);
+    background: var(--colore-superficie);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

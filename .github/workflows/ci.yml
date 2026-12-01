@@ -1,0 +1,41 @@
+# Controlli a ogni push e pull request (§17). Il deploy lo fa Cloudflare Pages
+# collegato al repository: questa pipeline deve essere verde prima del merge.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Controlli sui sorgenti (CSP, debug, XSS)
+        run: node scripts/controlli.mjs
+      - name: Tipi e template
+        run: npm run check
+      - name: Test
+        run: npm test
+      - name: Build di anteprima (deve essere noindex)
+        run: npm run build && node scripts/controlli.mjs --dist
+      - name: Build di produzione (non deve essere noindex)
+        run: npm run build && node scripts/controlli.mjs --dist
+        env:
+          SITO_PRODUZIONE: '1'
+      - name: Audit delle dipendenze
+        run: npm audit --omit=dev --audit-level=high

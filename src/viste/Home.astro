@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import SchedaArticolo from '../components/SchedaArticolo.astro';
+import { url, urlVoce } from '../config/rotte';
+import { t } from '../i18n/ui';
+import { articoliRecenti, progettiOrdinati } from '../lib/contenuti';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista;
+const { lingua, percorso, alternati } = Astro.props;
+const ultimi = await articoliRecenti(lingua, 3);
+const progetti = (await progettiOrdinati(lingua)).slice(0, 3);
+---
+
+<Base lingua={lingua} percorso={percorso} alternati={alternati}>
+  <section class="eroe">
+    <h1>{t(lingua, 'home.titolo')}</h1>
+    <p class="sottotitolo tenue">{t(lingua, 'home.sottotitolo')}</p>
+    <p class="azioni">
+      <a class="pulsante" href={url('diario', lingua)}>{t(lingua, 'menu.diario')}</a>
+      <a class="pulsante pulsante--secondario" href={url('contatti', lingua)}>{t(lingua, 'home.scrivimi')}</a>
+    </p>
+  </section>
+
+  {
+    progetti.length > 0 && (
+      <section aria-labelledby="titolo-progetti">
+        <h2 id="titolo-progetti">{t(lingua, 'home.progetti')}</h2>
+        <ul class="progetti">
+          {progetti.map((p) => (
+            <li>
+              <a href={urlVoce('progetti', lingua, p.data.indirizzo)}>
+                <strong>{p.data.titolo}</strong>
+              </a>
+              <p class="tenue">{p.data.descrizione}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section aria-labelledby="titolo-ultimi">
+    <h2 id="titolo-ultimi">{t(lingua, 'home.ultimi')}</h2>
+    {
+      ultimi.length === 0 ? (
+        <p class="tenue">{t(lingua, 'diario.vuoto')}</p>
+      ) : (
+        ultimi.map((voce) => <SchedaArticolo lingua={lingua} voce={voce} livello="h3" />)
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .eroe {
+    max-width: 48rem;
+    padding-block: var(--spazio-5);
+  }
+
+  .sottotitolo {
+    font-size: var(--testo-l);
+  }
+
+  .azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spazio-3);
+    margin-top: var(--spazio-4);
+  }
+
+  .progetti {
+    display: grid;
+    gap: var(--spazio-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    list-style: none;
+    padding: 0;
+  }
+
+  .progetti li {
+    padding: var(--spazio-4);
+    border: 1px solid var(--colore-bordo);
+    border-radius: var(--raggio);
+    background: var(--colore-superficie);
+  }
+</style>
