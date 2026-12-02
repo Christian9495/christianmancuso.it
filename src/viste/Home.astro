@@ -31,8 +31,8 @@ const indice = vociMenu().map((vista, i) => ({
       </h1>
       <p class="sottotitolo">{t(lingua, 'home.sottotitolo')}</p>
       <p class="azioni">
-        <a class="pulsante" href={url('diario', lingua)}>{t(lingua, 'menu.diario')}</a>
-        <a class="pulsante pulsante--secondario" href={url('contatti', lingua)}>{t(lingua, 'home.scrivimi')}</a>
+        <a class="pulsante" href={url('diario', lingua)} data-magnete="0.25">{t(lingua, 'menu.diario')}</a>
+        <a class="pulsante pulsante--secondario" href={url('contatti', lingua)} data-magnete="0.25">{t(lingua, 'home.scrivimi')}</a>
       </p>
     </div>
     <div class="eroe-telaio" data-scena>
@@ -42,7 +42,7 @@ const indice = vociMenu().map((vista, i) => ({
 
   <section class="indice rivela" aria-labelledby="titolo-indice">
     <h2 id="titolo-indice" class="occhiello">{t(lingua, 'home.indice')}</h2>
-    <ol class="voci">
+    <ol class="voci" data-segui={t(lingua, 'home.apri')}>
       {
         indice.map((v) => (
           <li>

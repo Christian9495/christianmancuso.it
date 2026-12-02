@@ -15,9 +15,12 @@ const NOMI: Record<string, string> = { instagram: 'Instagram', github: 'GitHub',
 
 <footer class="piede">
   <div class="contenitore">
-    <p class="invito">
-      <a href={url('contatti', lingua)}>{t(lingua, 'home.voce.contatti')}<span aria-hidden="true"> ↗</span></a>
-    </p>
+    <div class="invito">
+      <p class="invito-testo">{t(lingua, 'footer.invito')}</p>
+      <a class="cerchio" href={url('contatti', lingua)} data-magnete="0.4">
+        <span>{t(lingua, 'home.scrivimi')}</span>
+      </a>
+    </div>
     <div class="griglia">
       <div>
         <p>
@@ -51,6 +54,7 @@ const NOMI: Record<string, string> = { instagram: 'Instagram', github: 'GitHub',
     --colore-testo-tenue: var(--colore-piede-tenue);
     --colore-accento: var(--colore-piede-accento);
     --colore-focus: var(--colore-piede-accento);
+    --cerchio: clamp(7.5rem, 5rem + 8vw, 11rem);
     margin-top: auto;
     overflow: hidden;
     padding-top: var(--spazio-6);
@@ -59,35 +63,85 @@ const NOMI: Record<string, string> = { instagram: 'Instagram', github: 'GitHub',
     font-size: var(--testo-s);
   }
 
+  /* L'invito: la domanda enorme e il cerchio magnetico appoggiato sul filo. */
   .invito {
-    margin-bottom: var(--spazio-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spazio-4);
+    padding-bottom: var(--spazio-5);
+    border-bottom: 2px solid var(--colore-testo);
+  }
+
+  .invito-testo {
+    flex: 1 1 22rem;
+    max-width: 14ch;
+    margin: 0;
     font-family: var(--font-titoli);
     font-size: var(--titolo-1);
     font-weight: 800;
     font-stretch: 68%;
     line-height: 0.95;
     text-transform: uppercase;
+    text-wrap: balance;
   }
 
-  .invito a {
-    color: var(--colore-testo);
-    text-decoration-color: var(--colore-accento);
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.12em;
-    transition: font-stretch 0.5s var(--curva-viva), color 0.3s;
+  .cerchio {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--cerchio);
+    height: var(--cerchio);
+    margin-left: auto;
+    margin-bottom: calc(var(--spazio-5) * -1 - var(--cerchio) / 2);
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--colore-accento);
+    color: var(--colore-piede-sfondo);
+    font-family: var(--font-mono);
+    font-size: var(--testo-s);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: translate 0.7s var(--curva-elastica);
   }
 
-  .invito a:hover {
-    color: var(--colore-accento);
-    font-stretch: 100%;
+  /* Il colore sale dal basso come un liquido. */
+  .cerchio::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--colore-testo);
+    translate: 0 101%;
+    transition: translate 0.5s var(--curva-morbida);
+  }
+
+  .cerchio:hover::before,
+  .cerchio:focus-visible::before {
+    translate: 0 0;
+  }
+
+  /* Il testo segue il magnete a metà forza: un piccolo effetto di profondità. */
+  .cerchio span {
+    translate: calc(var(--magnete-x, 0px) * 0.4) calc(var(--magnete-y, 0px) * 0.4);
+    transition: translate 0.7s var(--curva-elastica);
+  }
+
+  .cerchio:focus-visible {
+    outline-offset: 6px;
   }
 
   .griglia {
     display: grid;
     gap: var(--spazio-4);
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    padding-top: var(--spazio-4);
-    border-top: 2px solid var(--colore-testo);
+    padding-top: calc(var(--cerchio) / 2 + var(--spazio-4));
   }
 
   .nome {

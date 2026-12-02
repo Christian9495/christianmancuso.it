@@ -294,7 +294,8 @@ th {
   cursor: pointer;
   transition:
     transform 0.18s var(--curva-viva),
-    box-shadow 0.18s var(--curva-viva);
+    box-shadow 0.18s var(--curva-viva),
+    translate 0.6s var(--curva-elastica);
 }
 
 .pulsante::after {
@@ -355,6 +356,92 @@ th {
       animation-timeline: view();
       animation-range: entry 0% entry 60%;
     }
+  }
+}
+
+/* ——— Cambio pagina: il sipario ———
+ * View Transitions tra documenti: solo CSS, nessuno script. La pagina vecchia
+ * sale e lascia scoperto il filo vermiglio; la nuova lo copre salendo con il
+ * bordo curvo. I browser senza supporto cambiano pagina come sempre. */
+
+@keyframes sipario-via {
+  to {
+    transform: translateY(-40vh);
+    filter: brightness(0.82);
+  }
+}
+
+@keyframes sipario-su {
+  from {
+    clip-path: ellipse(150% 0% at 50% 100%);
+  }
+  to {
+    clip-path: ellipse(150% 125% at 50% 100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    background: var(--colore-vivo);
+  }
+
+  ::view-transition-old(root) {
+    animation: sipario-via 0.9s var(--curva-viva) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: sipario-su 0.85s var(--curva-morbida) 0.15s both;
+  }
+}
+
+/* ——— Magneti: i controlli seguono di poco il puntatore (public/js/sito.js) ——— */
+
+[data-magnete] {
+  translate: var(--magnete-x, 0px) var(--magnete-y, 0px);
+}
+
+/* ——— Bolla: segue il puntatore sopra gli elenchi [data-segui] ——— */
+
+.bolla {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: var(--colore-vivo);
+  color: var(--colore-vivo-testo);
+  font-family: var(--font-mono);
+  font-size: var(--testo-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+  translate: calc(var(--bolla-x, -10rem) - 50%) calc(var(--bolla-y, -10rem) - 50%);
+  scale: 0;
+  transition:
+    translate 0.45s var(--curva-viva),
+    scale 0.35s var(--curva-morbida);
+}
+
+.bolla--attiva {
+  scale: 1;
+}
+
+.bolla--ferma {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .bolla {
+    display: none;
   }
 }
 
