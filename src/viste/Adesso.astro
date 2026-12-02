@@ -1,0 +1,143 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Trama from '../components/Trama.astro';
+import { formattaData, t } from '../i18n/ui';
+import type { PropsVista } from './tipi';
+
+type Props = PropsVista;
+const { lingua, percorso, alternati } = Astro.props;
+const pagina = await getEntry('pagine', `${lingua}/adesso`);
+if (!pagina) throw new Error(`Manca src/content/pagine/${lingua}/adesso.md`);
+const { aggiornato } = pagina.data;
+if (!aggiornato) throw new Error(`src/content/pagine/${lingua}/adesso.md: manca "aggiornato"`);
+const { Content } = await render(pagina);
+
+// Calcolato alla build: il sito si ricostruisce a ogni push.
+const TRE_MESI = 1000 * 60 * 60 * 24 * 92;
+const vecchia = Date.now() - aggiornato.getTime() > TRE_MESI;
+---
+
+<Base lingua={lingua} titolo={pagina.data.titolo} descrizione={pagina.data.descrizione} percorso={percorso} alternati={alternati}>
+  <header class="testata">
+    <p class="occhiello">
+      {t(lingua, 'adesso.aggiornato')}&nbsp;<time datetime={aggiornato.toISOString()}>{formattaData(lingua, aggiornato)}</time>
+    </p>
+    <h1>{pagina.data.titolo}</h1>
+    <p class="sottotitolo">{pagina.data.descrizione}</p>
+    <div class="nastro">
+      <Trama colonne={48} righe={3} rigaViva={1} colonnaViva={31} />
+    </div>
+  </header>
+
+  {
+    vecchia && (
+      <p class="avviso" role="note">
+        {t(lingua, 'adesso.vecchia')}
+      </p>
+    )
+  }
+
+  <article class="prosa adesso">
+    <Content />
+  </article>
+
+  <aside class="cose prosa">
+    <p class="tenue">
+      {t(lingua, 'adesso.cosE')}
+      <a href="https://nownownow.com/about" hreflang="en">{t(lingua, 'adesso.cosELink')}</a>
+    </p>
+  </aside>
+</Base>
+
+<style>
+  .testata {
+    padding-bottom: var(--spazio-5);
+  }
+
+  .testata h1 {
+    font-size: var(--titolo-mega);
+    font-stretch: 62%;
+    text-transform: uppercase;
+    line-height: 0.86;
+  }
+
+  .sottotitolo {
+    max-width: 38rem;
+    font-size: var(--testo-l);
+    color: var(--colore-testo-tenue);
+  }
+
+  .nastro {
+    height: 30px;
+    margin-top: var(--spazio-5);
+  }
+
+  .avviso {
+    max-width: var(--larghezza-testo);
+    padding: var(--spazio-3) var(--spazio-4);
+    border: 2px solid var(--colore-testo);
+    border-left: 8px solid var(--colore-vivo);
+    background: var(--colore-superficie);
+    font-family: var(--font-mono);
+    font-size: var(--testo-s);
+  }
+
+  /* Ogni sezione (## nel Markdown) diventa un riquadro numerato col filo. */
+  .adesso {
+    counter-reset: sezione;
+  }
+
+  .adesso :global(h2) {
+    counter-increment: sezione;
+    display: flex;
+    align-items: baseline;
+    gap: var(--spazio-3);
+    margin-top: var(--spazio-6);
+    padding-top: var(--spazio-3);
+    border-top: 2px solid var(--colore-testo);
+    font-size: var(--titolo-2);
+    font-stretch: 70%;
+    text-transform: uppercase;
+  }
+
+  .adesso :global(h2)::before {
+    content: counter(sezione, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
+    font-stretch: 100%;
+    color: var(--colore-caldo);
+  }
+
+  .adesso :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .adesso :global(ul) {
+    list-style: none;
+    padding: 0;
+  }
+
+  .adesso :global(li) {
+    position: relative;
+    padding-left: var(--spazio-5);
+    margin-bottom: var(--spazio-2);
+  }
+
+  .adesso :global(li)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.8em;
+    width: 1.5rem;
+    height: var(--filo);
+    background: var(--colore-vivo);
+  }
+
+  .cose {
+    margin-top: var(--spazio-6);
+    padding-top: var(--spazio-3);
+    border-top: 1px solid var(--colore-bordo);
+    font-size: var(--testo-s);
+  }
+</style>

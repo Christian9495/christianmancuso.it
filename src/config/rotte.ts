@@ -7,6 +7,7 @@ import { LINGUE, type Lingua } from './sito';
 export type Vista =
   | 'home'
   | 'chiSono'
+  | 'adesso'
   | 'portfolio'
   | 'diario'
   | 'social'
@@ -25,10 +26,11 @@ export interface Rotta {
 export const ROTTE: Record<Vista, Rotta> = {
   home: { percorsi: { it: '/', en: '/en/' }, sitemap: true },
   chiSono: { percorsi: { it: '/chi-sono/', en: '/en/about/' }, menu: 1, sitemap: true },
-  portfolio: { percorsi: { it: '/portfolio/', en: '/en/portfolio/' }, menu: 2, sitemap: true },
-  diario: { percorsi: { it: '/diario/', en: '/en/journal/' }, menu: 3, sitemap: true },
-  social: { percorsi: { it: '/social/', en: '/en/social/' }, menu: 4, sitemap: true },
-  contatti: { percorsi: { it: '/contatti/', en: '/en/contact/' }, menu: 5, sitemap: true },
+  adesso: { percorsi: { it: '/adesso/', en: '/en/now/' }, menu: 2, sitemap: true },
+  portfolio: { percorsi: { it: '/portfolio/', en: '/en/portfolio/' }, menu: 3, sitemap: true },
+  diario: { percorsi: { it: '/diario/', en: '/en/journal/' }, menu: 4, sitemap: true },
+  social: { percorsi: { it: '/social/', en: '/en/social/' }, menu: 5, sitemap: true },
+  contatti: { percorsi: { it: '/contatti/', en: '/en/contact/' }, menu: 6, sitemap: true },
   grazie: { percorsi: { it: '/contatti/grazie/', en: '/en/contact/thanks/' }, sitemap: false, noindex: true },
   privacy: { percorsi: { it: '/privacy/', en: '/en/privacy/' }, sitemap: true },
 };

@@ -71,12 +71,14 @@ const instagram = defineCollection({
   }),
 });
 
-/** Pagine singole scritte in Markdown (es. Chi sono). */
+/** Pagine singole scritte in Markdown (es. Chi sono, Adesso). */
 const pagine = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pagine' }),
   schema: z.object({
     titolo: z.string().max(70),
     descrizione: z.string().min(50).max(160),
+    /** Data dell'ultimo aggiornamento, mostrata in pagina (obbligatoria per Adesso). */
+    aggiornato: z.coerce.date().optional(),
   }),
 });
 
