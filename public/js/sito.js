@@ -45,4 +45,54 @@
       { passive: true }
     );
   });
+
+  if (movimentoRidotto.matches || !puntatoreFine.matches) return;
+
+  // Magneti: il controllo segue il puntatore di una frazione (data-magnete="0.3").
+  // Il centro si misura all'ingresso, prima che l'elemento si sposti.
+  document.querySelectorAll('[data-magnete]').forEach(function (elemento) {
+    var forza = parseFloat(elemento.getAttribute('data-magnete')) || 0.35;
+    var centroX = 0;
+    var centroY = 0;
+    elemento.addEventListener('pointerenter', function () {
+      var r = elemento.getBoundingClientRect();
+      centroX = r.left + r.width / 2;
+      centroY = r.top + r.height / 2;
+    });
+    elemento.addEventListener('pointermove', function (evento) {
+      elemento.style.setProperty('--magnete-x', ((evento.clientX - centroX) * forza).toFixed(1) + 'px');
+      elemento.style.setProperty('--magnete-y', ((evento.clientY - centroY) * forza).toFixed(1) + 'px');
+    });
+    elemento.addEventListener('pointerleave', function () {
+      elemento.style.removeProperty('--magnete-x');
+      elemento.style.removeProperty('--magnete-y');
+    });
+  });
+
+  // Bolla: un cerchio con un'etichetta (data-segui="Apri") insegue il puntatore
+  // sopra un elenco. Decorativa: i link restano quelli dell'elenco.
+  document.querySelectorAll('[data-segui]').forEach(function (zona) {
+    var bolla = document.createElement('span');
+    bolla.className = 'bolla';
+    bolla.setAttribute('aria-hidden', 'true');
+    bolla.textContent = zona.getAttribute('data-segui');
+    document.body.appendChild(bolla);
+    function sposta(evento) {
+      bolla.style.setProperty('--bolla-x', evento.clientX + 'px');
+      bolla.style.setProperty('--bolla-y', evento.clientY + 'px');
+    }
+    zona.addEventListener('pointerenter', function (evento) {
+      // Entra dal punto in cui si trova il puntatore, senza volare dall'angolo.
+      bolla.classList.add('bolla--ferma');
+      sposta(evento);
+      window.requestAnimationFrame(function () {
+        bolla.classList.remove('bolla--ferma');
+        bolla.classList.add('bolla--attiva');
+      });
+    });
+    zona.addEventListener('pointermove', sposta, { passive: true });
+    zona.addEventListener('pointerleave', function () {
+      bolla.classList.remove('bolla--attiva');
+    });
+  });
 })();
