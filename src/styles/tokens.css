@@ -1,18 +1,24 @@
 /*
  * Token di design (§11): unico posto per colori, spazi e tipografia.
- * Contrasti verificati: testo ≥ 4,5:1, componenti ≥ 3:1, in entrambi i temi.
- * Palette provvisoria finché il marchio non è definito (ADR 0004).
+ * Identità "Trama" (ADR 0005): carta, inchiostro, vermiglio e cobalto.
+ * Contrasti verificati (WCAG 2.2 AA), in entrambi i temi:
+ *   testo e tenue ≥ 7:1, accento ≥ 6,5:1, caldo ≥ 4,9:1 su sfondo e superficie;
+ *   vivo ≥ 3:1 (solo decorazioni, testo grande e componenti);
+ *   inchiostro su vivo ≥ 5,4:1 (pulsanti); testi del piede ≥ 4,9:1.
  */
 :root {
-  --font-testo: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  --font-titoli: 'Anybody Variable', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --font-testo: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
 
+  --testo-xs: 0.75rem;
   --testo-s: 0.875rem;
   --testo-m: 1.0625rem;
-  --testo-l: 1.25rem;
-  --titolo-3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  --titolo-2: clamp(1.5rem, 1.25rem + 1vw, 2rem);
-  --titolo-1: clamp(2rem, 1.5rem + 2.4vw, 3.25rem);
+  --testo-l: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --titolo-3: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --titolo-2: clamp(1.875rem, 1.4rem + 2.2vw, 3.25rem);
+  --titolo-1: clamp(2.5rem, 1.4rem + 5.2vw, 6.5rem);
+  --titolo-mega: clamp(2.75rem, 0.6rem + 9.6vw, 10.5rem);
 
   --spazio-1: 0.25rem;
   --spazio-2: 0.5rem;
@@ -20,54 +26,81 @@
   --spazio-4: 1.5rem;
   --spazio-5: 2.5rem;
   --spazio-6: 4rem;
+  --spazio-7: 7rem;
 
   --larghezza-testo: 68ch;
-  --larghezza-pagina: 72rem;
-  --raggio: 0.75rem;
+  --larghezza-pagina: 84rem;
+  --raggio: 2px;
+  --filo: 3px;
+  --curva-viva: cubic-bezier(0.2, 0.9, 0.1, 1);
 
-  /* Tema chiaro */
-  --colore-sfondo: #fafaf7;
-  --colore-superficie: #ffffff;
-  --colore-testo: #16181d;
-  --colore-testo-tenue: #4b5060;
-  --colore-bordo: #d9dbe1;
-  --colore-accento: #3535c8;
+  /* Tema chiaro: carta e inchiostro */
+  --colore-sfondo: #f2ede3;
+  --colore-superficie: #faf7f0;
+  --colore-testo: #0d0d12;
+  --colore-testo-tenue: #4f4a55;
+  --colore-bordo: #cfc6b4;
+  --colore-accento: #1f3ae0;
   --colore-accento-testo: #ffffff;
-  --colore-caldo: #a83a24;
-  --colore-focus: #3535c8;
+  --colore-vivo: #ff3d1f;
+  --colore-vivo-testo: #0d0d12;
+  --colore-caldo: #c4260b;
+  --colore-focus: #1f3ae0;
   --colore-errore: #b3261e;
-  --colore-errore-sfondo: #fdecea;
+  --colore-errore-sfondo: #fbe4df;
+  --colore-ordito: #0d0d12;
+  --colore-trama: #d6ccb8;
+  --colore-piede-sfondo: #0d0d12;
+  --colore-piede-testo: #f2ede3;
+  --colore-piede-tenue: #a8a3ad;
+  --colore-piede-accento: #ff4a2b;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='chiaro']) {
-    --colore-sfondo: #111318;
-    --colore-superficie: #1a1d24;
-    --colore-testo: #e9e9e4;
-    --colore-testo-tenue: #a9adb8;
-    --colore-bordo: #343844;
-    --colore-accento: #a3a3ff;
-    --colore-accento-testo: #111318;
-    --colore-caldo: #ff9f8a;
-    --colore-focus: #a3a3ff;
+    --colore-sfondo: #0c0c10;
+    --colore-superficie: #15151b;
+    --colore-testo: #f2ede3;
+    --colore-testo-tenue: #a8a3ad;
+    --colore-bordo: #2e2d36;
+    --colore-accento: #8fa0ff;
+    --colore-accento-testo: #0c0c10;
+    --colore-vivo: #ff4a2b;
+    --colore-vivo-testo: #0c0c10;
+    --colore-caldo: #ff7657;
+    --colore-focus: #8fa0ff;
     --colore-errore: #ffb4ab;
     --colore-errore-sfondo: #3a1714;
+    --colore-ordito: #f2ede3;
+    --colore-trama: #2c2b34;
+    --colore-piede-sfondo: #f2ede3;
+    --colore-piede-testo: #0d0d12;
+    --colore-piede-tenue: #4f4a55;
+    --colore-piede-accento: #c4260b;
     color-scheme: dark;
   }
 }
 
 :root[data-tema='scuro'] {
-  --colore-sfondo: #111318;
-  --colore-superficie: #1a1d24;
-  --colore-testo: #e9e9e4;
-  --colore-testo-tenue: #a9adb8;
-  --colore-bordo: #343844;
-  --colore-accento: #a3a3ff;
-  --colore-accento-testo: #111318;
-  --colore-caldo: #ff9f8a;
-  --colore-focus: #a3a3ff;
+  --colore-sfondo: #0c0c10;
+  --colore-superficie: #15151b;
+  --colore-testo: #f2ede3;
+  --colore-testo-tenue: #a8a3ad;
+  --colore-bordo: #2e2d36;
+  --colore-accento: #8fa0ff;
+  --colore-accento-testo: #0c0c10;
+  --colore-vivo: #ff4a2b;
+  --colore-vivo-testo: #0c0c10;
+  --colore-caldo: #ff7657;
+  --colore-focus: #8fa0ff;
   --colore-errore: #ffb4ab;
   --colore-errore-sfondo: #3a1714;
+  --colore-ordito: #f2ede3;
+  --colore-trama: #2c2b34;
+  --colore-piede-sfondo: #f2ede3;
+  --colore-piede-testo: #0d0d12;
+  --colore-piede-tenue: #4f4a55;
+  --colore-piede-accento: #c4260b;
   color-scheme: dark;
 }

@@ -13,8 +13,8 @@ export const SITO = {
   email: 'ciao@christianmancuso.it',
   locale: { it: 'it_IT', en: 'en_US' } satisfies Record<Lingua, string>,
   descrizione: {
-    it: 'Sviluppo web con l’intelligenza artificiale: progetti, diario e prodotti per piccole imprese.',
-    en: 'Web development with artificial intelligence: projects, journal and products for small businesses.',
+    it: 'Consulente informatico e sviluppatore: i progetti che curo, il mio diario e dove trovarmi.',
+    en: 'IT consultant and developer: the projects I look after, my journal and where to find me.',
   } satisfies Record<Lingua, string>,
   ruolo: {
     it: 'Consulente informatico e sviluppatore',

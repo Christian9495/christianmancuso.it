@@ -1,6 +1,6 @@
 ---
 titolo: ATE Framework
-descrizione: A technical analysis framework for designing websites, platforms and apps, distilled from two real projects in production and designed for AI too.
+descrizione: A technical analysis framework for designing websites, platforms and apps, distilled from two real projects in production.
 indirizzo: ate-framework
 anno: 2026
 ruolo: Author

@@ -60,7 +60,11 @@ const { lingua, percorso, alternati } = Astro.props;
   }
 
   label {
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   input,
@@ -68,10 +72,30 @@ const { lingua, percorso, alternati } = Astro.props;
     font: inherit;
     color: var(--colore-testo);
     background: var(--colore-superficie);
-    border: 1px solid var(--colore-testo-tenue);
-    border-radius: calc(var(--raggio) / 2);
-    padding: var(--spazio-2) var(--spazio-3);
-    min-height: 44px;
+    border: 2px solid var(--colore-testo);
+    border-radius: var(--raggio);
+    padding: var(--spazio-3);
+    min-height: 48px;
+    transition: box-shadow 0.2s var(--curva-viva), transform 0.2s var(--curva-viva);
+  }
+
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    box-shadow: 5px 5px 0 var(--colore-vivo);
+    transform: translate(-2px, -2px);
+  }
+
+  @media (forced-colors: active) {
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid Highlight;
+    }
+  }
+
+  input:user-invalid,
+  textarea:user-invalid {
+    border-color: var(--colore-errore);
   }
 
   .aiuto {
@@ -87,9 +111,10 @@ const { lingua, percorso, alternati } = Astro.props;
   .errore {
     display: none;
     padding: var(--spazio-3) var(--spazio-4);
-    border-left: 4px solid var(--colore-errore);
+    border: 2px solid var(--colore-errore);
+    border-left-width: 8px;
     background: var(--colore-errore-sfondo);
-    border-radius: calc(var(--raggio) / 2);
+    border-radius: var(--raggio);
   }
 
   .errore:target {

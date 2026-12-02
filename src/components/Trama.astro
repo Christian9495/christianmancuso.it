@@ -1,0 +1,157 @@
+---
+/**
+ * Il segno del sito: un tessuto a tela generato in SVG.
+ * Ordito (verticale) e trama (orizzontale) si incrociano sopra e sotto;
+ * un filo vermiglio e uno cobalto attraversano il telaio e una navetta
+ * corre lungo il filo vermiglio. Decorativo: nascosto alle tecnologie assistive.
+ */
+interface Props {
+  colonne?: number;
+  righe?: number;
+  /** Indice della riga vermiglia e della colonna cobalto. */
+  rigaViva?: number;
+  colonnaViva?: number;
+  class?: string;
+}
+
+const { colonne = 18, righe = 12, rigaViva = 7, colonnaViva = 12, class: classe } = Astro.props;
+
+const PASSO = 10;
+const FILO = 7;
+const MARGINE = (PASSO - FILO) / 2;
+const larghezza = colonne * PASSO;
+const altezza = righe * PASSO;
+
+const ordito = Array.from({ length: colonne }, (_, c) => c);
+const trama = Array.from({ length: righe }, (_, r) => r);
+// Incroci in cui la trama passa sopra l'ordito: tela classica, a scacchiera.
+const sopra = trama.flatMap((r) => ordito.filter((c) => (r + c) % 2 === 0).map((c) => ({ r, c })));
+
+const classeRiga = (r: number) => (r === rigaViva ? 'trama vivo' : 'trama');
+const classeColonna = (c: number) => (c === colonnaViva ? 'ordito cobalto' : 'ordito');
+---
+
+<svg
+  class:list={['telaio', classe]}
+  viewBox={`0 0 ${larghezza} ${altezza}`}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+  data-telaio
+>
+  <g class="fili-trama">
+    {trama.map((r) => <rect class={classeRiga(r)} x="0" y={r * PASSO + MARGINE} width={larghezza} height={FILO} />)}
+  </g>
+  <g class="fili-ordito">
+    {ordito.map((c) => <rect class={classeColonna(c)} x={c * PASSO + MARGINE} y="0" width={FILO} height={altezza} />)}
+  </g>
+  <g class="incroci">
+    {sopra.map(({ r, c }) => <rect class={classeRiga(r)} x={c * PASSO} y={r * PASSO + MARGINE} width={PASSO} height={FILO} />)}
+  </g>
+  <rect class="navetta" x="0" y={rigaViva * PASSO + MARGINE - 1} width={PASSO * 3} height={FILO + 2} rx="1" />
+</svg>
+
+<style>
+  .telaio {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .trama {
+    fill: var(--colore-trama);
+  }
+
+  .ordito {
+    fill: var(--colore-ordito);
+  }
+
+  .vivo {
+    fill: var(--colore-vivo);
+  }
+
+  .cobalto {
+    fill: var(--colore-accento);
+  }
+
+  .navetta {
+    fill: var(--colore-testo);
+    opacity: 0;
+  }
+
+  @keyframes stendere {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes calare {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes comparire {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes correre {
+    from {
+      transform: translateX(-30px);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(var(--corsa, 180px));
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fili-trama rect {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: stendere 0.9s var(--curva-viva) both;
+    }
+
+    .fili-trama rect:nth-child(odd) {
+      transform-origin: right center;
+    }
+
+    .fili-trama rect:nth-child(3n + 1) {
+      animation-delay: 0.05s;
+    }
+    .fili-trama rect:nth-child(3n + 2) {
+      animation-delay: 0.15s;
+    }
+    .fili-trama rect:nth-child(3n) {
+      animation-delay: 0.25s;
+    }
+
+    .fili-ordito rect {
+      transform-box: fill-box;
+      transform-origin: center top;
+      animation: calare 0.8s var(--curva-viva) 0.35s both;
+    }
+
+    .fili-ordito rect:nth-child(even) {
+      animation-delay: 0.5s;
+    }
+
+    .incroci {
+      animation: comparire 0.4s ease-out 1s both;
+    }
+
+    .navetta {
+      transform-box: view-box;
+      animation: correre 3.2s cubic-bezier(0.65, 0, 0.35, 1) 1.4s infinite alternate;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .telaio {
+      display: none;
+    }
+  }
+</style>

@@ -92,11 +92,14 @@ const altreLingue = LINGUE.filter((l) => alternati[l] !== undefined);
     position: absolute;
     left: var(--spazio-3);
     top: -10rem;
-    z-index: 10;
+    z-index: 30;
     padding: var(--spazio-2) var(--spazio-3);
-    background: var(--colore-accento);
-    color: var(--colore-accento-testo);
+    background: var(--colore-vivo);
+    color: var(--colore-vivo-testo);
+    border: 2px solid var(--colore-testo);
     border-radius: var(--raggio);
+    font-family: var(--font-mono);
+    font-size: var(--testo-s);
   }
 
   .salta:focus {
@@ -104,7 +107,8 @@ const altreLingue = LINGUE.filter((l) => alternati[l] !== undefined);
   }
 
   main {
-    padding-block: var(--spazio-5) var(--spazio-6);
+    flex: 1 0 auto;
+    padding-block: var(--spazio-5) var(--spazio-7);
   }
 
   main:focus {
