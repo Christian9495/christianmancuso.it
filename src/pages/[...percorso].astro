@@ -9,6 +9,7 @@ import { ROTTE, parametro, url, urlVoce, alternativi, type Vista } from '../conf
 import { voci, linguaEChiave, alternativiVoce, type Voce } from '../lib/contenuti';
 import Home from '../viste/Home.astro';
 import ChiSono from '../viste/ChiSono.astro';
+import Adesso from '../viste/Adesso.astro';
 import Portfolio from '../viste/Portfolio.astro';
 import Progetto from '../viste/Progetto.astro';
 import Diario from '../viste/Diario.astro';
@@ -70,6 +71,7 @@ const comuni = { lingua: pagina.lingua, percorso: pagina.percorso, alternati: pa
     {
       home: <Home {...comuni} />,
       chiSono: <ChiSono {...comuni} />,
+      adesso: <Adesso {...comuni} />,
       portfolio: <Portfolio {...comuni} />,
       diario: <Diario {...comuni} />,
       social: <Social {...comuni} />,
