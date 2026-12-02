@@ -1,6 +1,6 @@
 ---
 titolo: Framework ATE
-descrizione: Un framework di analisi tecnica per progettare siti, piattaforme e app, ricavato da due progetti reali in produzione e pensato anche per l'IA.
+descrizione: Un framework di analisi tecnica per progettare siti, piattaforme e app, ricavato da due progetti reali in produzione.
 indirizzo: framework-ate
 anno: 2026
 ruolo: Autore

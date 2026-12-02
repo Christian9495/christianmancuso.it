@@ -45,13 +45,18 @@ const nodi = [
     grid-template-columns: max-content 1fr;
     gap: var(--spazio-2) var(--spazio-4);
     padding: var(--spazio-3) var(--spazio-4);
-    border: 1px solid var(--colore-bordo);
-    border-radius: var(--raggio);
+    border: 2px solid var(--colore-testo);
+    border-left: 8px solid var(--colore-vivo);
     background: var(--colore-superficie);
   }
 
   dt {
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding-top: 0.25em;
   }
 
   dd {

@@ -42,17 +42,44 @@ const progetti = await progettiOrdinati(lingua);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     list-style: none;
     padding: 0;
+    margin-top: var(--spazio-5);
   }
 
   .elenco li {
-    padding: var(--spazio-4);
-    border: 1px solid var(--colore-bordo);
-    border-radius: var(--raggio);
+    position: relative;
+    padding: var(--spazio-5) var(--spazio-4) var(--spazio-4);
+    border: 2px solid var(--colore-testo);
     background: var(--colore-superficie);
+    box-shadow: 6px 6px 0 var(--colore-accento);
+    transition: transform 0.3s var(--curva-viva), box-shadow 0.3s var(--curva-viva);
+  }
+
+  .elenco li:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 10px 10px 0 var(--colore-vivo);
   }
 
   .elenco h2 {
     font-size: var(--titolo-3);
     margin-top: 0;
+  }
+
+  .elenco h2 a {
+    color: var(--colore-testo);
+    text-decoration: none;
+  }
+
+  .elenco h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .elenco .tenue {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
 </style>

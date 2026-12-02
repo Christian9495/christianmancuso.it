@@ -1,8 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import SchedaArticolo from '../components/SchedaArticolo.astro';
-import { url, urlVoce } from '../config/rotte';
-import { t } from '../i18n/ui';
+import Trama from '../components/Trama.astro';
+import { SITO } from '../config/sito';
+import { url, urlVoce, vociMenu } from '../config/rotte';
+import { nomeVista, t, type ChiaveUi } from '../i18n/ui';
 import { articoliRecenti, progettiOrdinati } from '../lib/contenuti';
 import type { PropsVista } from './tipi';
 
@@ -10,29 +12,67 @@ type Props = PropsVista;
 const { lingua, percorso, alternati } = Astro.props;
 const ultimi = await articoliRecenti(lingua, 3);
 const progetti = (await progettiOrdinati(lingua)).slice(0, 3);
+const indice = vociMenu().map((vista, i) => ({
+  vista,
+  numero: String(i + 1).padStart(2, '0'),
+  href: url(vista, lingua),
+  nome: nomeVista(lingua, vista),
+  descrizione: t(lingua, `home.voce.${vista}` as ChiaveUi),
+}));
 ---
 
 <Base lingua={lingua} percorso={percorso} alternati={alternati}>
   <section class="eroe">
-    <h1>{t(lingua, 'home.titolo')}</h1>
-    <p class="sottotitolo tenue">{t(lingua, 'home.sottotitolo')}</p>
-    <p class="azioni">
-      <a class="pulsante" href={url('diario', lingua)}>{t(lingua, 'menu.diario')}</a>
-      <a class="pulsante pulsante--secondario" href={url('contatti', lingua)}>{t(lingua, 'home.scrivimi')}</a>
-    </p>
+    <div class="eroe-testo">
+      <p class="occhiello">{SITO.ruolo[lingua]}</p>
+      <h1 class="manifesto">
+        {t(lingua, 'home.titoloPrima')}
+        <span class="evidenza">{t(lingua, 'home.titoloEvidenza')}</span>{t(lingua, 'home.titoloDopo')}
+      </h1>
+      <p class="sottotitolo">{t(lingua, 'home.sottotitolo')}</p>
+      <p class="azioni">
+        <a class="pulsante" href={url('diario', lingua)}>{t(lingua, 'menu.diario')}</a>
+        <a class="pulsante pulsante--secondario" href={url('contatti', lingua)}>{t(lingua, 'home.scrivimi')}</a>
+      </p>
+    </div>
+    <div class="eroe-telaio" data-scena>
+      <Trama colonne={14} righe={18} rigaViva={9} colonnaViva={9} />
+    </div>
+  </section>
+
+  <section class="indice rivela" aria-labelledby="titolo-indice">
+    <h2 id="titolo-indice" class="occhiello">{t(lingua, 'home.indice')}</h2>
+    <ol class="voci">
+      {
+        indice.map((v) => (
+          <li>
+            <a href={v.href}>
+              <span class="numero" aria-hidden="true">{v.numero}</span>
+              <span class="nome">{v.nome}</span>
+              <span class="descrizione">{v.descrizione}</span>
+              <span class="freccia" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
   </section>
 
   {
     progetti.length > 0 && (
-      <section aria-labelledby="titolo-progetti">
+      <section class="rivela" aria-labelledby="titolo-progetti">
         <h2 id="titolo-progetti">{t(lingua, 'home.progetti')}</h2>
         <ul class="progetti">
-          {progetti.map((p) => (
+          {progetti.map((p, i) => (
             <li>
-              <a href={urlVoce('progetti', lingua, p.data.indirizzo)}>
-                <strong>{p.data.titolo}</strong>
-              </a>
+              <span class="progetto-numero" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3>
+                <a href={urlVoce('progetti', lingua, p.data.indirizzo)}>{p.data.titolo}</a>
+              </h3>
               <p class="tenue">{p.data.descrizione}</p>
+              <p class="tecnologie">{p.data.tecnologie.join(' × ')}</p>
             </li>
           ))}
         </ul>
@@ -40,47 +80,277 @@ const progetti = (await progettiOrdinati(lingua)).slice(0, 3);
     )
   }
 
-  <section aria-labelledby="titolo-ultimi">
+  <section class="diario rivela" aria-labelledby="titolo-ultimi">
     <h2 id="titolo-ultimi">{t(lingua, 'home.ultimi')}</h2>
     {
       ultimi.length === 0 ? (
         <p class="tenue">{t(lingua, 'diario.vuoto')}</p>
       ) : (
-        ultimi.map((voce) => <SchedaArticolo lingua={lingua} voce={voce} livello="h3" />)
+        <>
+          <div class="schede">
+            {ultimi.map((voce) => (
+              <SchedaArticolo lingua={lingua} voce={voce} livello="h3" />
+            ))}
+          </div>
+          <p>
+            <a class="pulsante pulsante--secondario" href={url('diario', lingua)}>
+              {t(lingua, 'home.tutti')}
+            </a>
+          </p>
+        </>
       )
     }
   </section>
 </Base>
 
 <style>
+  /* ——— Eroe: il manifesto accanto al telaio ——— */
+
   .eroe {
-    max-width: 48rem;
-    padding-block: var(--spazio-5);
+    display: grid;
+    gap: var(--spazio-5);
+    align-items: end;
+    min-height: min(82vh, 52rem);
+    padding-bottom: var(--spazio-6);
+  }
+
+  @media (min-width: 60rem) {
+    .eroe {
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 30%);
+    }
+  }
+
+  .manifesto {
+    font-size: var(--titolo-mega);
+    font-stretch: 62%;
+    font-weight: 850;
+    text-transform: uppercase;
+    line-height: 0.86;
+    letter-spacing: -0.01em;
+    hyphens: manual;
+    overflow-wrap: normal;
+  }
+
+  .evidenza {
+    color: var(--colore-testo);
+    background: linear-gradient(var(--colore-vivo), var(--colore-vivo)) no-repeat 0 88% / 100% 0.34em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
 
   .sottotitolo {
+    max-width: 38rem;
     font-size: var(--testo-l);
+    color: var(--colore-testo-tenue);
   }
 
   .azioni {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spazio-3);
-    margin-top: var(--spazio-4);
+    gap: var(--spazio-4);
+    margin-top: var(--spazio-5);
   }
+
+  .eroe-telaio {
+    align-self: stretch;
+    min-height: 22rem;
+    width: 100%;
+    transform: perspective(1100px) rotateX(var(--inclina-y, 0deg)) rotateY(var(--inclina-x, 0deg));
+    transition: transform 0.6s var(--curva-viva);
+  }
+
+  @media (max-width: 59.99rem) {
+    .eroe {
+      min-height: 0;
+    }
+
+    .eroe-telaio {
+      order: -1;
+      min-height: 0;
+      aspect-ratio: 14 / 5;
+    }
+  }
+
+  @keyframes tingere {
+    from {
+      background-size: 0% 0.34em;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .evidenza {
+      animation: tingere 0.9s var(--curva-viva) 0.8s both;
+    }
+  }
+
+  /* ——— Indice: righe enormi che si allargano al passaggio ——— */
+
+  .indice {
+    margin-top: var(--spazio-5);
+  }
+
+  .voci {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--colore-testo);
+  }
+
+  .voci li {
+    border-bottom: 2px solid var(--colore-testo);
+  }
+
+  .voci a {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'numero nome freccia'
+      'numero descrizione freccia';
+    align-items: center;
+    column-gap: var(--spazio-3);
+    padding: var(--spazio-4) var(--spazio-2);
+    color: var(--colore-testo);
+    text-decoration: none;
+    overflow: hidden;
+  }
+
+  @media (min-width: 48rem) {
+    .voci a {
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 18rem) 3rem;
+      grid-template-areas: 'numero nome descrizione freccia';
+      column-gap: var(--spazio-4);
+    }
+  }
+
+  .voci a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--colore-testo);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.45s var(--curva-viva);
+  }
+
+  .numero {
+    grid-area: numero;
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
+    color: var(--colore-caldo);
+  }
+
+  .nome {
+    grid-area: nome;
+    font-family: var(--font-titoli);
+    font-size: var(--titolo-2);
+    font-weight: 800;
+    font-stretch: 70%;
+    text-transform: uppercase;
+    line-height: 1;
+    transition: font-stretch 0.5s var(--curva-viva), letter-spacing 0.5s var(--curva-viva);
+  }
+
+  .descrizione {
+    grid-area: descrizione;
+    font-size: var(--testo-s);
+    color: var(--colore-testo-tenue);
+  }
+
+  .freccia {
+    grid-area: freccia;
+    justify-self: end;
+    font-size: var(--titolo-3);
+    transition: transform 0.45s var(--curva-viva);
+  }
+
+  .voci a:hover::before,
+  .voci a:focus-visible::before {
+    transform: scaleY(1);
+  }
+
+  .voci a:hover,
+  .voci a:focus-visible {
+    color: var(--colore-sfondo);
+  }
+
+  .voci a:hover .descrizione,
+  .voci a:focus-visible .descrizione {
+    color: var(--colore-sfondo);
+  }
+
+  .voci a:hover .numero,
+  .voci a:focus-visible .numero {
+    color: var(--colore-vivo);
+  }
+
+  .voci a:hover .nome,
+  .voci a:focus-visible .nome {
+    font-stretch: 125%;
+  }
+
+  .voci a:hover .freccia,
+  .voci a:focus-visible .freccia {
+    transform: rotate(45deg);
+    color: var(--colore-vivo);
+  }
+
+  /* ——— Progetti: schede con il numero di serie ——— */
 
   .progetti {
     display: grid;
-    gap: var(--spazio-3);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--spazio-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     list-style: none;
     padding: 0;
   }
 
   .progetti li {
-    padding: var(--spazio-4);
-    border: 1px solid var(--colore-bordo);
-    border-radius: var(--raggio);
+    position: relative;
+    padding: var(--spazio-5) var(--spazio-4) var(--spazio-4);
+    border: 2px solid var(--colore-testo);
     background: var(--colore-superficie);
+    box-shadow: 6px 6px 0 var(--colore-accento);
+    transition: transform 0.3s var(--curva-viva), box-shadow 0.3s var(--curva-viva);
+  }
+
+  .progetti li:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 10px 10px 0 var(--colore-vivo);
+  }
+
+  .progetto-numero {
+    position: absolute;
+    top: var(--spazio-3);
+    right: var(--spazio-4);
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
+    color: var(--colore-testo-tenue);
+  }
+
+  .progetti h3 a {
+    color: var(--colore-testo);
+    text-decoration: none;
+  }
+
+  .progetti h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .tecnologie {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .schede {
+    margin-bottom: var(--spazio-5);
+    border-top: 2px solid var(--colore-testo);
   }
 </style>

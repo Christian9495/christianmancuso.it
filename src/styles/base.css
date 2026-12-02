@@ -1,3 +1,7 @@
+/* Font variabili ospitati sul sito (nessuna terza parte, CSP font-src 'self'). */
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/instrument-sans/wdth.css';
+@import '@fontsource-variable/martian-mono/wdth.css';
 @import './tokens.css';
 
 *,
@@ -9,16 +13,53 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-padding-top: var(--spazio-6);
 }
 
 body {
+  position: relative;
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: var(--colore-sfondo);
   color: var(--colore-testo);
   font-family: var(--font-testo);
   font-size: var(--testo-m);
   line-height: 1.6;
   overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+/* Grana della carta: rumore SVG leggerissimo sopra tutto, non cliccabile. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.2 -0.25'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='chiaro']) body::after {
+    mix-blend-mode: screen;
+    opacity: 0.05;
+    filter: invert(1);
+  }
+}
+
+:root[data-tema='scuro'] body::after {
+  mix-blend-mode: screen;
+  opacity: 0.05;
+  filter: invert(1);
+}
+
+::selection {
+  background: var(--colore-vivo);
+  color: var(--colore-vivo-testo);
 }
 
 img,
@@ -32,57 +73,96 @@ video {
 h1,
 h2,
 h3 {
-  line-height: 1.2;
+  font-family: var(--font-titoli);
+  line-height: 1;
   text-wrap: balance;
   margin: 0 0 var(--spazio-3);
 }
 
 h1 {
   font-size: var(--titolo-1);
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-stretch: 72%;
+  letter-spacing: -0.015em;
+  line-height: 0.92;
+  margin-bottom: var(--spazio-4);
 }
 
 h2 {
   font-size: var(--titolo-2);
-  margin-top: var(--spazio-5);
+  font-weight: 750;
+  font-stretch: 85%;
+  letter-spacing: -0.01em;
+  margin-top: var(--spazio-6);
 }
 
 h3 {
   font-size: var(--titolo-3);
+  font-weight: 700;
+  font-stretch: 95%;
+  line-height: 1.1;
 }
 
 p,
 ul,
-ol {
+ol,
+dl,
+blockquote {
   margin: 0 0 var(--spazio-3);
 }
 
 a {
   color: var(--colore-accento);
-  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s, text-decoration-thickness 0.2s;
 }
 
 a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--colore-vivo);
+  text-decoration-thickness: var(--filo);
 }
 
 :focus-visible {
   outline: 3px solid var(--colore-focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 code,
-pre {
+pre,
+kbd {
   font-family: var(--font-mono);
-  font-size: 0.92em;
+  font-size: 0.86em;
+  font-stretch: 90%;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--colore-superficie);
+  border: 1px solid var(--colore-bordo);
+  border-radius: var(--raggio);
 }
 
 pre {
   overflow-x: auto;
-  padding: var(--spazio-3);
-  border-radius: var(--raggio);
+  padding: var(--spazio-4);
   background: var(--colore-superficie);
   border: 1px solid var(--colore-bordo);
+  border-left: var(--filo) solid var(--colore-vivo);
+  border-radius: var(--raggio);
+}
+
+blockquote {
+  padding-left: var(--spazio-4);
+  border-left: var(--filo) solid var(--colore-vivo);
+  font-size: var(--testo-l);
+}
+
+hr {
+  height: 10px;
+  margin-block: var(--spazio-5);
+  border: 0;
+  background: repeating-linear-gradient(90deg, var(--colore-testo) 0 12px, transparent 12px 18px) center / 100% 2px no-repeat;
 }
 
 table {
@@ -98,17 +178,81 @@ td {
   border-bottom: 1px solid var(--colore-bordo);
 }
 
+th {
+  font-family: var(--font-mono);
+  font-size: var(--testo-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ——— Struttura ——— */
+
 .contenitore {
   width: min(100% - 2 * var(--spazio-3), var(--larghezza-pagina));
   margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+  .contenitore {
+    width: min(100% - 2 * var(--spazio-5), var(--larghezza-pagina));
+  }
 }
 
 .prosa {
   max-width: var(--larghezza-testo);
 }
 
+.prosa h1 {
+  font-size: var(--titolo-2);
+  font-stretch: 78%;
+}
+
+.prosa h2 {
+  font-size: var(--titolo-3);
+  font-stretch: 90%;
+  margin-top: var(--spazio-5);
+}
+
+.prosa li::marker {
+  color: var(--colore-caldo);
+  font-family: var(--font-mono);
+}
+
 .tenue {
   color: var(--colore-testo-tenue);
+}
+
+/* Occhiello: etichetta tecnica in monospaziato, preceduta da un filo. */
+.occhiello {
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-3);
+  margin-bottom: var(--spazio-4);
+  font-family: var(--font-mono);
+  font-size: var(--testo-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--colore-testo-tenue);
+}
+
+.occhiello::before {
+  content: '';
+  flex: none;
+  width: 2.5rem;
+  height: var(--filo);
+  background: var(--colore-vivo);
+}
+
+/* Cimosa: il bordo tessuto che separa le sezioni. */
+.cimosa {
+  height: 12px;
+  margin: 0;
+  border: 0;
+  background:
+    linear-gradient(var(--colore-vivo), var(--colore-vivo)) left center / 22% 3px no-repeat,
+    repeating-linear-gradient(90deg, var(--colore-ordito) 0 10px, transparent 10px 14px) center / 100% 6px no-repeat;
 }
 
 .visually-hidden {
@@ -127,25 +271,91 @@ td {
   overflow-x: auto;
 }
 
+/* ——— Pulsanti: blocchi pieni con l'ombra a filo, che si "premono" ——— */
+
 .pulsante {
+  --ombra: var(--colore-testo);
   display: inline-flex;
   align-items: center;
-  gap: var(--spazio-2);
-  min-height: 44px;
+  gap: var(--spazio-3);
+  min-height: 48px;
   padding: var(--spazio-2) var(--spazio-4);
-  border: 2px solid var(--colore-accento);
-  border-radius: 999px;
-  background: var(--colore-accento);
-  color: var(--colore-accento-testo);
-  font: inherit;
+  border: 2px solid var(--colore-testo);
+  border-radius: var(--raggio);
+  background: var(--colore-vivo);
+  color: var(--colore-vivo-testo);
+  box-shadow: 5px 5px 0 var(--ombra);
+  font-family: var(--font-mono);
+  font-size: var(--testo-s);
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    transform 0.18s var(--curva-viva),
+    box-shadow 0.18s var(--curva-viva);
+}
+
+.pulsante::after {
+  content: '→';
+  font-family: var(--font-testo);
+  font-size: 1.2em;
+  transition: transform 0.25s var(--curva-viva);
+}
+
+.pulsante:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--ombra);
+  text-decoration: none;
+}
+
+.pulsante:hover::after {
+  transform: translateX(4px);
+}
+
+.pulsante:active {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--ombra);
 }
 
 .pulsante--secondario {
-  background: transparent;
-  color: var(--colore-accento);
+  --ombra: var(--colore-accento);
+  background: var(--colore-superficie);
+  color: var(--colore-testo);
+}
+
+/* ——— Movimento: solo per chi non ha chiesto di ridurlo ——— */
+
+@keyframes tirare-filo {
+  from {
+    font-stretch: 115%;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes emergere {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main h1 {
+    animation: tirare-filo 1.1s var(--curva-viva) both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .rivela {
+      animation: emergere linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -156,5 +366,17 @@ td {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .cimosa,
+  hr {
+    background: CanvasText;
+    height: 2px;
+  }
+
+  .pulsante {
+    box-shadow: none;
   }
 }

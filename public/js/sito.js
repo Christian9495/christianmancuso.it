@@ -22,4 +22,27 @@
       }
     });
   });
+
+  // Il telaio si inclina seguendo il puntatore. Proprietà CSS impostate via
+  // CSSOM (consentito dalla CSP, a differenza dell'attributo style).
+  var movimentoRidotto = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var puntatoreFine = window.matchMedia('(pointer: fine)');
+  document.querySelectorAll('[data-scena]').forEach(function (scena) {
+    if (movimentoRidotto.matches || !puntatoreFine.matches) return;
+    var attesa = 0;
+    window.addEventListener(
+      'pointermove',
+      function (evento) {
+        if (attesa) return;
+        attesa = window.requestAnimationFrame(function () {
+          attesa = 0;
+          var x = evento.clientX / window.innerWidth - 0.5;
+          var y = evento.clientY / window.innerHeight - 0.5;
+          scena.style.setProperty('--inclina-x', (x * 14).toFixed(2) + 'deg');
+          scena.style.setProperty('--inclina-y', (y * -10).toFixed(2) + 'deg');
+        });
+      },
+      { passive: true }
+    );
+  });
 })();

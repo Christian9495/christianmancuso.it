@@ -16,29 +16,80 @@ const { titolo, descrizione, data, categoria, indirizzo, bozza } = voce.data;
 ---
 
 <article class="scheda">
-  <p class="meta tenue">
+  <p class="meta">
+    <time datetime={data.toISOString()}>{formattaData(lingua, data)}</time>
     <span class="categoria">{t(lingua, `categoria.${categoria}` as ChiaveUi)}</span>
-    · <time datetime={data.toISOString()}>{formattaData(lingua, data)}</time>
-    {bozza && <span> · BOZZA</span>}
+    {bozza && <span class="bozza">BOZZA</span>}
   </p>
-  <Titolo class="titolo"><a href={urlVoce('articoli', lingua, indirizzo)}>{titolo}</a></Titolo>
-  <p>{descrizione}</p>
+  <div class="corpo">
+    <Titolo class="titolo"><a href={urlVoce('articoli', lingua, indirizzo)}>{titolo}</a></Titolo>
+    <p class="tenue">{descrizione}</p>
+  </div>
 </article>
 
 <style>
   .scheda {
+    position: relative;
+    display: grid;
+    gap: var(--spazio-2) var(--spazio-5);
     padding-block: var(--spazio-4);
     border-bottom: 1px solid var(--colore-bordo);
   }
 
+  @media (min-width: 48rem) {
+    .scheda {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+
+  /* Filo vermiglio che si tende sul bordo inferiore al passaggio. */
+  .scheda::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: var(--filo);
+    background: var(--colore-vivo);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--curva-viva);
+  }
+
+  .scheda:hover::after,
+  .scheda:focus-within::after {
+    transform: scaleX(1);
+  }
+
   .meta {
-    font-size: var(--testo-s);
-    margin-bottom: var(--spazio-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: var(--spazio-1) var(--spazio-3);
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--colore-testo-tenue);
+  }
+
+  @media (min-width: 48rem) {
+    .meta {
+      flex-direction: column;
+      padding-top: 0.4rem;
+    }
   }
 
   .categoria {
     color: var(--colore-caldo);
     font-weight: 600;
+  }
+
+  .bozza {
+    align-self: start;
+    padding: 0 0.4em;
+    border: 1px solid currentColor;
   }
 
   .titolo {
@@ -49,9 +100,20 @@ const { titolo, descrizione, data, categoria, indirizzo, bozza } = voce.data;
   .titolo a {
     color: var(--colore-testo);
     text-decoration: none;
+    transition: font-stretch 0.4s var(--curva-viva);
   }
 
-  .titolo a:hover {
-    text-decoration: underline;
+  .titolo a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .scheda:hover .titolo a {
+    font-stretch: 110%;
+  }
+
+  .corpo p {
+    margin: 0;
   }
 </style>

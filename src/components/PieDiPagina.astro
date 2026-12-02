@@ -14,58 +14,135 @@ const NOMI: Record<string, string> = { instagram: 'Instagram', github: 'GitHub',
 ---
 
 <footer class="piede">
-  <div class="contenitore griglia">
-    <div>
-      <p>
-        <strong>{SITO.marchio}</strong>{SITO.marchio !== SITO.autore && ` · ${SITO.autore}`}<br />
-        <span class="tenue">{SITO.ruolo[lingua]}</span>
-      </p>
-      {SITO.partitaIva !== '' && <p class="tenue">P.IVA {SITO.partitaIva}</p>}
-      <p class="tenue">{t(lingua, 'footer.fatto')}</p>
+  <div class="contenitore">
+    <p class="invito">
+      <a href={url('contatti', lingua)}>{t(lingua, 'home.voce.contatti')}<span aria-hidden="true"> ↗</span></a>
+    </p>
+    <div class="griglia">
+      <div>
+        <p>
+          <strong class="nome">{SITO.marchio}</strong>{SITO.marchio !== SITO.autore && ` · ${SITO.autore}`}<br />
+          <span class="tenue">{SITO.ruolo[lingua]}</span>
+        </p>
+        {SITO.partitaIva !== '' && <p class="tenue">P.IVA {SITO.partitaIva}</p>}
+        <p class="tenue">{t(lingua, 'footer.fatto')}</p>
+      </div>
+      <ul class="collegamenti">
+        <li><a href={`mailto:${SITO.email}`}>{SITO.email}</a></li>
+        {
+          profili.map(([nome, href]) => (
+            <li>
+              <a href={href} rel="me">{NOMI[nome] ?? nome}</a>
+            </li>
+          ))
+        }
+        <li><a href={lingua === 'it' ? '/rss.xml' : '/en/rss.xml'}>{t(lingua, 'footer.rss')}</a></li>
+        <li><a href={url('privacy', lingua)}>{nomeVista(lingua, 'privacy')}</a></li>
+      </ul>
     </div>
-    <ul class="collegamenti">
-      <li><a href={`mailto:${SITO.email}`}>{SITO.email}</a></li>
-      {
-        profili.map(([nome, href]) => (
-          <li>
-            <a href={href} rel="me">{NOMI[nome] ?? nome}</a>
-          </li>
-        ))
-      }
-      <li><a href={lingua === 'it' ? '/rss.xml' : '/en/rss.xml'}>{t(lingua, 'footer.rss')}</a></li>
-      <li><a href={url('privacy', lingua)}>{nomeVista(lingua, 'privacy')}</a></li>
-    </ul>
+    <p class="tenue copyright">© {anno} {SITO.autore}</p>
   </div>
-  <p class="contenitore tenue copyright">© {anno} {SITO.autore}</p>
+  <div class="firma" aria-hidden="true">{SITO.marchio}</div>
 </footer>
 
 <style>
   .piede {
-    border-top: 1px solid var(--colore-bordo);
-    background: var(--colore-superficie);
-    padding-block: var(--spazio-5) var(--spazio-4);
+    --colore-testo: var(--colore-piede-testo);
+    --colore-testo-tenue: var(--colore-piede-tenue);
+    --colore-accento: var(--colore-piede-accento);
+    --colore-focus: var(--colore-piede-accento);
+    margin-top: auto;
+    overflow: hidden;
+    padding-top: var(--spazio-6);
+    background: var(--colore-piede-sfondo);
+    color: var(--colore-testo);
     font-size: var(--testo-s);
+  }
+
+  .invito {
+    margin-bottom: var(--spazio-6);
+    font-family: var(--font-titoli);
+    font-size: var(--titolo-1);
+    font-weight: 800;
+    font-stretch: 68%;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  .invito a {
+    color: var(--colore-testo);
+    text-decoration-color: var(--colore-accento);
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.12em;
+    transition: font-stretch 0.5s var(--curva-viva), color 0.3s;
+  }
+
+  .invito a:hover {
+    color: var(--colore-accento);
+    font-stretch: 100%;
   }
 
   .griglia {
     display: grid;
     gap: var(--spazio-4);
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    padding-top: var(--spazio-4);
+    border-top: 2px solid var(--colore-testo);
+  }
+
+  .nome {
+    font-family: var(--font-titoli);
+    font-stretch: 80%;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
   }
 
   .collegamenti {
     list-style: none;
     padding: 0;
     display: grid;
-    gap: var(--spazio-2);
+    gap: var(--spazio-1);
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
   }
 
   .collegamenti a {
     display: inline-block;
-    padding-block: var(--spazio-1);
+    padding-block: var(--spazio-2);
+    color: var(--colore-testo);
+  }
+
+  .collegamenti a:hover {
+    color: var(--colore-accento);
   }
 
   .copyright {
+    margin: var(--spazio-4) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--testo-xs);
+  }
+
+  /* La firma: il nome enorme, tagliato dal bordo della pagina. */
+  .firma {
     margin-top: var(--spazio-4);
+    margin-bottom: -0.2em;
+    font-family: var(--font-titoli);
+    /* Misurato: il nome è largo ~6,1 em a font-stretch 50%; 15,6vw lo tiene intero. */
+    font-size: 15.6vw;
+    font-weight: 900;
+    font-stretch: 50%;
+    line-height: 0.8;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--colore-testo-tenue);
+    user-select: none;
+  }
+
+  @media (forced-colors: active) {
+    .firma {
+      display: none;
+    }
   }
 </style>

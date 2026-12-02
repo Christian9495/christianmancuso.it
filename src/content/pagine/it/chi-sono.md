@@ -1,6 +1,6 @@
 ---
 titolo: Chi sono
-descrizione: Consulente informatico e sviluppatore. Sto imparando a costruire siti e prodotti per piccole imprese con l'intelligenza artificiale.
+descrizione: Consulente informatico e sviluppatore. Progetti che curo, cose che imparo e dove trovarmi.
 ---
 
 Sono **Christian Mancuso**, consulente informatico e sviluppatore.
@@ -9,4 +9,4 @@ Sono **Christian Mancuso**, consulente informatico e sviluppatore.
 
 Ho portato in produzione due siti per realtà del terzo settore e da quelle esperienze ho ricavato un framework di analisi tecnica, il **Framework ATE**, che uso per progettare ogni nuovo sito.
 
-Questo sito è il mio laboratorio: lo sto costruendo interamente con l'intelligenza artificiale e racconto nel diario cosa funziona e cosa no.
+Qui raccolgo i progetti che seguo e, nel diario, appunti di lavoro e pagine più personali.

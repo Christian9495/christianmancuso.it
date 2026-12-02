@@ -1,21 +1,21 @@
 ---
-titolo: Why I'm building this website with artificial intelligence
-descrizione: The first journal entry. A personal website built entirely with AI, following a framework born from two real projects.
-indirizzo: why-im-building-this-website-with-ai
+titolo: Getting started
+descrizione: The first journal entry. Why I opened this website and what you will find here, from projects to notes and personal pages.
+indirizzo: getting-started
 data: 2026-12-01
-categoria: diario-ia
-tag: [ai, ate-framework, astro]
+categoria: personale
+tag: [website, ate-framework, astro]
 bozza: true
 ---
 
 <!-- TODO: sample post, to be rewritten. -->
 
-This website is an experiment: I'm building it with an AI assistant, starting from the rules of the **ATE Framework**, which I distilled from two websites in production.
+This website is my space: it collects the projects I look after, a journal and links to my channels.
 
 ## Where I start
 
-Before writing any code I answered the framework's questionnaire: identity, audience, data, management. The result is a simple stack: a static site, no cookies, and a recurring cost equal to the domain alone.
+Before writing any code I answered the **ATE Framework** questionnaire: identity, audience, data, management. The result is a simple stack: a static site, no cookies, and a recurring cost equal to the domain alone.
 
 ## What I'll write about
 
-Every choice, every mistake, everything the AI got right or wrong.
+Work notes, things I learn, and a few more personal pages.
